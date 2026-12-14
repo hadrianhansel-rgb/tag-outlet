@@ -1,5 +1,5 @@
 /* Tag Outlet – service worker (offline) */
-const VERSION = 'tag-outlet-v1';
+const VERSION = 'tag-outlet-v2';
 const SHELL = [
   './', './index.html', './manifest.json', './icon-192.png', './icon-512.png',
   'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css',
