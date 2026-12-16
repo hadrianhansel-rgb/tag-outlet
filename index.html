@@ -79,6 +79,10 @@
   .sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;padding:12px 20px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(0,0,0,.1);display:none;flex-direction:column;gap:8px;z-index:700}
   .sheet .grab{align-self:center;width:40px;height:4px;border-radius:2px;background:#D1D5DB}
   .sheet .x{position:absolute;right:10px;top:6px;width:40px;height:40px;border:0;background:transparent;font-size:22px;color:var(--muted);cursor:pointer}
+  .kvs{display:flex;flex-direction:column;max-height:42vh;overflow:auto}
+  .kv{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+  .kv span{flex:0 0 92px;color:var(--muted)}
+  .kv b{flex:1;font-weight:500;color:var(--text);word-break:break-word}
   .locbtn{position:absolute;right:16px;top:16px;width:48px;height:48px;border-radius:24px;border:0;background:#fff;color:var(--blue);box-shadow:0 4px 12px rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;z-index:650;cursor:pointer}
   .mapnote{position:absolute;left:16px;right:76px;top:16px;background:#374151;color:#fff;border-radius:10px;padding:10px 12px;font-size:13px;z-index:650;display:none}
 
@@ -239,7 +243,7 @@
 /* ===================================================================
    KONFIGURASI — tempel URL Web App Apps Script (…/exec) di sini
    =================================================================== */
-var API_URL = 'https://script.google.com/macros/s/AKfycbz8t1JZtPj9FwSMLYsRzf36fRyYiUblrakfxBZ2REc0PEOaE3ydkLT60e0Rp9JAapPd/exec';
+var API_URL = 'PASTE_WEB_APP_URL_HERE';
 var HISTORY_DAYS = 90;          // data server yang disimpan di HP untuk daftar & peta
 var GPS_TIMEOUT_MS = 20000;
 
@@ -364,7 +368,7 @@ function filtered() {
   return allOutlets().filter(function (o) {
     var d = ymd(new Date(o.taggedAt));
     if (d < b.from || d > b.to) return false;
-    if (q && [o.name, o.address, o.salesman, o.kel, o.kec, o.kota].join(' ').toLowerCase().indexOf(q) < 0) return false;
+    if (q && [o.name, o.address, o.salesman, o.prov, o.kota, o.kec, o.kel, o.pos].join(' ').toLowerCase().indexOf(q) < 0) return false;
     return true;
   });
 }
@@ -373,7 +377,7 @@ function chips(o) {
     (o.pending ? ' <span class="chip c-wait">Belum sinkron</span>' : '');
 }
 function geoLine(o) {
-  var g = [o.kel, o.kec, o.kota].filter(Boolean).join(' · ');
+  var g = [o.prov, o.kota, o.kec, o.kel, o.pos].filter(Boolean).join(' · ');
   return g || (o.pending ? 'Wilayah diisi saat sinkron' : 'Wilayah belum terisi');
 }
 function renderList() {
@@ -491,11 +495,12 @@ function drawBigMap(fit) {
   else { $('sheet').style.display = 'none'; if (fit && pts.length) bigMap.fitBounds(pts, { padding: [40, 40], maxZoom: 16 }); }
 }
 function openSheet(o) {
-  var geo = [o.kel, o.kec, o.kota, o.pos].filter(Boolean).join(' · ');
+  var empty = o.pending ? 'diisi saat sinkron' : '—';
+  var row = function (l, v) { return '<div class="kv"><span>' + l + '</span><b>' + (v ? esc(v) : '<i style="color:var(--muted);font-weight:400">' + empty + '</i>') + '</b></div>'; };
   $('sheet').innerHTML = '<div class="grab"></div><button class="x" id="sheetX" aria-label="Tutup">×</button>' +
     '<span style="font-size:17px;font-weight:700;padding-right:36px">' + esc(o.name) + '</span>' +
-    '<span style="font-size:14px;color:#374151">' + esc(o.address) + '</span>' +
-    '<span style="font-size:13px;color:var(--muted)">' + esc(geo || geoLine(o)) + '</span>' +
+    '<div class="kvs">' + row('Alamat', o.address) + row('Provinsi', o.prov) + row('Kota / Kab.', o.kota) +
+    row('Kecamatan', o.kec) + row('Kelurahan', o.kel) + row('Kode Pos', o.pos) + '</div>' +
     '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)">' + chips(o) +
     '<span>' + (o.acc != null ? '±' + Math.round(o.acc) + ' m · ' : '') + esc(o.salesman) + ' · ' + when(o.taggedAt) + '</span></div>' +
     '<div style="display:flex;gap:10px;margin-top:4px">' +
